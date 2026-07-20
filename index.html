@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+<title>广南侗寨草龙 · AI 数字导览</title>
+
+<style>
+:root {
+  --bg: #faf7f2;
+  --text: #3e2e1f;
+  --text-light: #7a6a58;
+  --accent: #8b5e3c;
+  --accent2: #c49a6c;
+  --gold: #d4a853;
+  --gold-light: #f5e6c8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+img { max-width: 100%; height: auto; }
+
+/* ── 顶部大图区域 ── */
+.hero {
+  width: 100%;
+  background: linear-gradient(180deg, #5a3825 0%, #7b5233 50%, #5a3825 100%);
+  text-align: center;
+  padding: 40px 20px 50px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 装饰：侗锦纹样背景条纹 */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(45deg, transparent, transparent 8px, rgba(255,255,255,0.03) 8px, rgba(255,255,255,0.03) 10px),
+    repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(255,255,255,0.03) 8px, rgba(255,255,255,0.03) 10px);
+  pointer-events: none;
+}
+
+.hero > * { position: relative; z-index: 1; }
+
+.hero .dragon-emoji {
+  font-size: 80px;
+  display: block;
+  animation: float 3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 20px rgba(0,0,0,0.3));
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.hero h1 {
+  font-size: clamp(24px, 6vw, 36px);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-top: 12px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.hero .subtitle {
+  font-size: clamp(13px, 3.5vw, 16px);
+  color: var(--gold-light);
+  margin-top: 8px;
+  letter-spacing: 1px;
+  font-weight: 500;
+}
+
+.hero .badge-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.hero .badge-tag {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  font-size: 12px;
+  padding: 4px 14px;
+  border-radius: 99px;
+  border: 1px solid rgba(255,255,255,0.25);
+  white-space: nowrap;
+}
+
+/* ── 进入按钮 ── */
+.enter-section {
+  margin: -24px 20px 0;
+  z-index: 10;
+  position: relative;
+}
+
+.enter-btn {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, var(--accent), #a0724d);
+  color: #fff;
+  font-size: clamp(16px, 4.5vw, 20px);
+  font-weight: 700;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  letter-spacing: 2px;
+  box-shadow: 0 6px 24px rgba(90, 56, 37, 0.4);
+  transition: all 0.3s;
+  text-align: center;
+  text-decoration: none;
+}
+
+.enter-btn:active {
+  transform: scale(0.96);
+  box-shadow: 0 3px 12px rgba(90, 56, 37, 0.3);
+}
+
+/* ── 内容卡片区 ── */
+.content {
+  width: 100%;
+  max-width: 500px;
+  padding: 24px 20px 30px;
+}
+
+.section-title {
+  font-size: clamp(16px, 4vw, 18px);
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 16px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.feature-card {
+  display: block;
+  background: #fffefb;
+  border-radius: 14px;
+  padding: 18px 14px;
+  text-align: center;
+  border: 1px solid #e5d9c4;
+  box-shadow: 0 2px 12px rgba(60,30,10,0.05);
+  transition: all 0.2s;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.feature-card:active {
+  transform: scale(0.96);
+}
+
+.feature-card .icon {
+  font-size: 36px;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.feature-card .title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.feature-card .desc {
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.feature-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+.feature-row .feature-card {
+  max-width: 260px;
+  width: 100%;
+}
+
+/* ── 介绍文字 ── */
+.intro-text {
+  background: #fffefb;
+  border-radius: 14px;
+  padding: 18px;
+  border: 1px solid #e5d9c4;
+  line-height: 1.75;
+  font-size: 14px;
+  color: var(--text-light);
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.intro-text .highlight {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── 底部 ── */
+.footer-cta {
+  text-align: center;
+}
+
+.footer-cta .hint {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-bottom: 10px;
+}
+
+.footer-cta .enter-btn-sm {
+  display: inline-block;
+  padding: 14px 40px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  border-radius: 99px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(139, 94, 60, 0.35);
+  transition: all 0.2s;
+}
+
+.footer-cta .enter-btn-sm:active {
+  transform: scale(0.95);
+}
+
+/* ── 页脚 ── */
+footer {
+  text-align: center;
+  padding: 16px 20px 24px;
+  color: var(--text-light);
+  font-size: 12px;
+  width: 100%;
+}
+
+/* ── 粒子装饰 ── */
+.particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.15;
+}
+
+.particle {
+  position: absolute;
+  font-size: 20px;
+  animation: rise 8s linear infinite;
+}
+
+@keyframes rise {
+  0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- 浮动的装饰粒子（仅在大屏显示） -->
+<div class="particles" id="particles"></div>
+
+<!-- 主图 Hero 区 -->
+<header class="hero">
+  <span class="dragon-emoji">🐉</span>
+  <h1>广南侗寨草龙</h1>
+  <p class="subtitle">AI 数字导览 · 非遗文化保护</p>
+  <div class="badge-row">
+    <span class="badge-tag">🏘️ 广南侗寨</span>
+    <span class="badge-tag">🎋 非遗草龙</span>
+    <span class="badge-tag">🤖 AI 导览</span>
+    <span class="badge-tag">📱 数字体验</span>
+  </div>
+</header>
+<!-- 内容区 -->
+<main class="content">
+
+  <h2 class="section-title">✨ 探索非遗草龙</h2>
+
+  <div class="feature-grid">
+    <a href="model.html" class="feature-card">
+      <span class="icon">🐉</span>
+      <div class="title">3D导览 & 语音讲解</div>
+      <div class="desc">360° 查看草龙模型，聆听非遗故事</div>
+    </a>
+    <a href="chat.html" class="feature-card">
+      <span class="icon">💬</span>
+      <div class="title">AI 非遗顾问</div>
+      <div class="desc">智能问答，了解草龙文化</div>
+    </a>
+  </div>
+  <div class="feature-row">
+    <a href="craft.html" class="feature-card">
+      <span class="icon">🎋</span>
+      <div class="title">制作工艺</div>
+      <div class="desc">百年传承的草编技艺</div>
+    </a>
+  </div>
+
+  <div class="intro-text">
+    <p>
+      广南草龙，侗语称<span class="highlight">「龙把苟」</span>——用稻谷秸秆制成的龙。
+    </p>
+    <p>
+      源自广西桂林龙胜广南村，由<span class="highlight">王氏家族</span>始创于清朝嘉庆年间，
+      至今已有<span class="highlight">200 余年</span>历史，是广西<span class="highlight">自治区级非物质文化遗产</span>。
+    </p>
+    <p style="margin-top:8px;">
+      一条 20 米草龙，需<span class="highlight"> 200 多个工作日</span>、
+      编织<span class="highlight"> 3000 多片鳞片</span>，堪称侗族手工艺的巅峰之作。
+    </p>
+  </div>
+
+  <div class="footer-cta">
+    <p class="hint">👇 点击上方任意模块，探索非遗草龙文化</p>
+  </div>
+
+</main>
+
+<footer>
+  🐉 三下乡 · 广南侗寨草龙非遗数字化保护 ｜ 让侗寨非遗活在数字时代
+</footer>
+
+<script>
+// 生成浮动装饰粒子
+(function() {
+  const container = document.getElementById('particles');
+  const icons = ['🎋', '🌾', '✨', '🍃', '🪷'];
+  const frag = document.createDocumentFragment();
+
+  for (let i = 0; i < 12; i++) {
+    const span = document.createElement('span');
+    span.className = 'particle';
+    span.textContent = icons[i % icons.length];
+    span.style.left = Math.random() * 90 + '%';
+    span.style.animationDuration = (6 + Math.random() * 10) + 's';
+    span.style.animationDelay = Math.random() * 8 + 's';
+    span.style.fontSize = (12 + Math.random() * 20) + 'px';
+    frag.appendChild(span);
+  }
+  container.appendChild(frag);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+<title>AI非遗顾问 · 广南侗寨草龙</title>
+
+<style>
+:root {
+  --bg: #faf7f2;
+  --card: #fffefb;
+  --text: #3e2e1f;
+  --text-light: #7a6a58;
+  --accent: #8b5e3c;
+  --accent2: #c49a6c;
+  --gold: #d4a853;
+  --gold-light: #f5e6c8;
+  --border: #e5d9c4;
+  --chat-user: #f0e6d9;
+  --chat-ai: #fffef9;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  margin: 0; padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+img { max-width: 100%; height: auto; }
+
+/* ── 返回栏 ── */
+.top-bar {
+  background: linear-gradient(135deg, #5a3825 0%, #7b5233 40%, #5a3825 100%);
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+.top-bar .back-btn {
+  color: #fff;
+  text-decoration: none;
+  font-size: 18px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+.top-bar .back-btn:hover { background: rgba(255,255,255,0.15); }
+.top-bar h1 { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+
+/* ── 聊天主体 ── */
+.chat-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 52px);
+  max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
+  background: var(--card);
+  box-shadow: 0 2px 16px rgba(60,30,10,0.07);
+}
+
+/* 消息区 */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-thumb { background: #d5c8b5; border-radius: 99px; }
+
+.chat-msg {
+  max-width: 88%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.7;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+.chat-msg.user {
+  align-self: flex-end;
+  background: var(--chat-user);
+  color: var(--text);
+  border-bottom-right-radius: 4px;
+}
+.chat-msg.ai {
+  align-self: flex-start;
+  background: var(--chat-ai);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.chat-msg .label {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.5;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.chat-msg.ai .label { color: var(--accent); }
+
+/* 打字动画 */
+.typing-indicator {
+  align-self: flex-start;
+  padding: 10px 14px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.typing-indicator span {
+  width: 6px; height: 6px;
+  background: var(--accent2);
+  border-radius: 50%;
+  animation: bounce 1.4s infinite ease-in-out both;
+}
+.typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+.typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+@keyframes bounce {
+  0%,80%,100% { transform:scale(0.6); opacity:0.4; }
+  40% { transform:scale(1); opacity:1; }
+}
+
+/* 快捷问题 */
+.quick-questions {
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+}
+.quick-questions .chip {
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--accent2);
+  background: #fffefb;
+  color: var(--accent);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.quick-questions .chip:active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* 输入区 */
+.chat-input-area {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+.chat-input-area input {
+  flex: 1;
+  padding: 10px 16px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 14px;
+  outline: none;
+  background: #fdfbf7;
+  color: var(--text);
+  transition: border-color 0.2s;
+}
+.chat-input-area input:focus { border-color: var(--accent2); }
+.chat-input-area input::placeholder { color: #c5b99e; }
+.chat-input-area button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--accent);
+  color: #fff;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.chat-input-area button:active { background: #6b4020; }
+.chat-input-area button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* 设置面板 */
+.settings-toggle {
+  font-size: 13px;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  user-select: none;
+}
+.settings-panel {
+  display: none;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  background: #fdfbf7;
+  font-size: 13px;
+}
+.settings-panel.open { display: block; }
+.settings-panel label {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0 4px;
+  color: var(--text);
+}
+.settings-panel select, .settings-panel input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  background: #fff;
+  color: var(--text);
+}
+.settings-panel .hint {
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+@media (max-width: 480px) {
+  .top-bar { padding: 10px 12px; }
+  .top-bar h1 { font-size: 15px; }
+  .chat-wrapper { height: calc(100vh - 46px); }
+  .chat-messages { padding: 12px; gap: 10px; }
+  .chat-msg { font-size: 13px; padding: 10px 14px; }
+  .quick-questions { padding: 8px 12px; gap: 6px; }
+  .quick-questions .chip { font-size: 11px; padding: 5px 10px; }
+  .chat-input-area { padding: 10px 12px; }
+  .chat-input-area input { font-size: 13px; padding: 8px 12px; }
+  .chat-input-area button { padding: 8px 16px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 返回栏 -->
+<div class="top-bar">
+  <a href="index.html" class="back-btn">← 首页</a>
+  <h1>💬 AI 非遗顾问</h1>
+</div>
+
+<!-- 聊天区 -->
+<div class="chat-wrapper">
+
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-msg ai">
+      <div class="label">AI 非遗顾问</div>
+      你好！我是广南侗寨非遗文化AI助手 🤖<br><br>
+      关于<b>广西桂林龙胜广南村侗族草龙</b>，你可以问我：<br><br>
+      🐉 广南草龙的起源与传说<br>
+      🎋 广南草龙的制作工艺<br>
+      🎉 六月六舞草龙民俗活动<br>
+      🛡️ 广南草龙的非遗保护现状<br>
+      👤 草龙传承人王禹与传承谱系<br>
+      📖 广南草龙的文化意义<br><br>
+      请输入你的问题，我会为你详细解答！
+    </div>
+  </div>
+
+  <!-- 快捷问题 -->
+  <div class="quick-questions" id="quickQuestions">
+    <span class="chip">广南草龙的起源是什么？</span>
+    <span class="chip">广南草龙怎么制作？</span>
+    <span class="chip">六月六舞草龙是什么活动？</span>
+    <span class="chip">广南草龙的传承人有哪些？</span>
+  </div>
+
+  <!-- 输入框 -->
+  <div class="chat-input-area">
+    <input
+      type="text"
+      id="chatInput"
+      placeholder="输入你的问题，了解草龙文化…"
+      autocomplete="off"
+    />
+    <button id="sendBtn">发送 ✨</button>
+  </div>
+
+  <!-- 设置面板 -->
+  <div class="settings-toggle" id="settingsToggle" style="padding:0 16px 10px;">⚙️ API 设置</div>
+  <div class="settings-panel" id="settingsPanel">
+    <label>API 模式</label>
+    <select id="apiModeSelect">
+      <option value="demo">演示模式（预设知识库）</option>
+      <option value="anthropic">Anthropic Claude API</option>
+      <option value="openai">OpenAI / 兼容接口</option>
+    </select>
+    <div id="apiKeyGroup" style="display:none;">
+      <label>API Key</label>
+      <input type="password" id="apiKeyInput" placeholder="sk-..." />
+      <div class="hint">仅存储在浏览器本地，不会上传到任何服务器</div>
+      <label>自定义 Endpoint（可选）</label>
+      <input type="text" id="apiEndpointInput" placeholder="https://api.anthropic.com/v1/messages" />
+      <label>模型名称</label>
+      <input type="text" id="modelNameInput" placeholder="claude-sonnet-5" />
+    </div>
+    <button id="saveSettingsBtn" style="margin-top:10px;padding:8px 16px;border:none;background:var(--accent);color:#fff;border-radius:99px;cursor:pointer;font-size:13px;">💾 保存设置</button>
+  </div>
+
+</div>
+
+<script>
+// ==================== 知识库 ====================
+const DEMO_KNOWLEDGE = {
+  default: "你好！我是广南侗寨草龙非遗文化AI助手 🐉\n\n广南草龙，侗语称「龙把苟」（谷龙），是广西桂林市龙胜各族自治县平等镇广南村的侗族传统非物质文化遗产。广南村是一个拥有800多户、3000多人的侗族古村寨，草龙制作技艺由王氏家族首创，至今已有200多年历史。\n\n请问你想了解广南草龙的哪个方面呢？",
+  起源: "📜 广南草龙的起源与传说\n\n广南草龙起源于广西桂林龙胜各族自治县平等镇广南村，据《广南村志》记载，草龙制作始于清朝嘉庆年间（1796—1820年），由王氏家族首创，距今已有200多年历史。\n\n🔹 驱虫祈雨：古时广南村四周森林莽莽，野兽横行、虫灾泛滥。在没有农药的时代，侗族先民认为龙是神灵的化身，能呼风唤雨、镇邪降妖。每逢蝗灾，村民便用稻草编扎草龙，在农历六月初六（相传为龙王晒鳞日）舞龙游走田间，让蝗虫跳到草龙身上，最后将草龙焚化，达到灭虫保丰收的目的。\n\n🔹 侗语名称：草龙侗语称「龙把苟」（谷龙），意为用稻谷秸秆制成的龙，是稻作文化与龙图腾崇拜相结合的艺术产物。\n\n🔹 祈雨传统：每逢大旱，侗族村民也会舞起草龙举行祈雨仪式，祈求风调雨顺、五谷丰登。\n\n从田间地头的驱虫仪式到如今的文化遗产，广南草龙承载着侗族人民200余年的智慧与记忆。",
+  制作: "🎋 广南草龙的制作工艺\n\n广南草龙的制作是一项极其精细的传统手工艺，由第六代传承人王禹及其妻子于月姣不断改进，将早期简易的「草把龙」升级为鳞片精致的艺术珍品。\n\n🔹 主要材料：糯禾秆草（晒干脱粒后呈金黄色，韧性强、防霉）、竹片、藤条、木条。\n\n🔹 惊人数据：一条约20米长的草龙，需要200多个工作日、编织3000多片鳞片、消耗60-80公斤糯禾秆草（不低于100万根），成品重达70-80公斤。\n\n🔹 核心工序：\n1️⃣ 备料选材 — 精选干净、金黄色、韧性好的糯稻秆\n2️⃣ 上骨架 — 用竹片、木条搭建龙身骨架\n3️⃣ 上草编鳞 — 用编辫法、编席法、缠绕法、扎缝法逐片编织鳞片\n4️⃣ 上龙筋 — 安装龙的脊筋，确保整体连接牢固\n5️⃣ 塑造龙头 — 运用编、织、插、嵌、镶、绕、缠、悬、挂、镂、透等十多种技巧，塑造龙角、龙须、龙眼\n6️⃣ 衔接成型 — 将龙头、龙身、龙尾完整连接\n\n🔹 技艺传承：制作技艺由王氏家族创立，至今已传至第八代。第六代传承人王禹打破「宗族不外传」的传统，公开传授技艺。\n\n整条草龙不使用一根钉子，全凭稻草与竹木的巧妙编织，堪称侗族手工艺的巅峰之作。",
+  活动: "🥁 广南草龙的民俗活动\n\n广南草龙与侗族传统节庆紧密相连，最核心的是每年农历六月初六的舞龙盛典。\n\n🐉 六月六舞草龙：相传六月初六是龙王晒鳞日，这一天广南村民会舞动草龙游走田间地头，祈求驱虫避灾、五谷丰登。十多名受过训练的强健汉子头戴黄草帽、身着黄色套装，在锣鼓声中翻腾起舞。\n\n💃 经典舞龙招式：雪花盖顶、盘根打柱、黄龙缠腰——舞龙者将龙的灵性、威严和形体动作演绎得淋漓尽致，气势磅礴。\n\n🎉 侗族新年（冬节）：侗族有自己的新年节庆，草龙舞是重要表演节目，全村老少欢聚一堂。\n\n🔥 送龙归天：舞龙活动结束后，传统上会将草龙焚化，寓意龙神归天、带走灾祸，保佑一方平安。\n\n🎪 对外展演：广南草龙曾多次赴南宁、桂林、柳州等地展演，2010年在中国—东盟博览会上亮相，一条13米草龙以2万元被购藏。\n\n如今，六月六舞草龙不仅是侗寨的传统盛事，更成为龙胜各族自治县文化旅游的亮丽名片。",
+  保护: "🛡️ 广南草龙的非遗保护现状\n\n🔹 非遗认定：2012年，广南侗族草龙草狮制作技艺正式被列为广西壮族自治区级非物质文化遗产项目，目前正在积极申报国家级非遗。\n\n🔹 传承人谱系：第六代传承人王禹（自治区级非遗代表性传承人）、第七代传承人王诗延与石贤、第八代传承人王建桥——完整的传承链条确保了技艺不死。\n\n🔹 博物馆收藏：2009年，南宁博物馆收藏广南村集体编织的20米草龙及2头草狮；柳州博物馆收藏一条龙凤草龙，永久保存。\n\n🔹 数字化保护：通过3D扫描、影像记录、数字建模等技术手段对草龙进行数字化存档——你眼前的3D模型正是这一努力的成果。\n\n🔹 非遗进校园：草龙技艺已进入龙胜县中小学课堂，王禹等传承人定期到学校授课，培养下一代传承人。\n\n🔹 文旅融合：广南草龙已成为龙胜旅游的重要文化IP，吸引各地游客前来体验侗寨风情。\n\n⚠️ 面临挑战：年轻人外出打工导致传承断代风险，草编辛苦且缺乏稳定收入，糯稻种植面积减少导致原材料获取困难。",
+  传承人: "👤 广南草龙传承人谱系\n\n广南草龙制作技艺由王氏家族创立，至今已传承八代，形成了完整的传承谱系。\n\n🔹 第六代传承人 — 王禹：广西壮族自治区级非物质文化遗产侗族草龙草狮制作代表性传承人，2023年时77岁高龄，仍坚持传授技艺。他与妻子于月姣共同改进草龙编制技艺，将传统的简易「草把龙」升级为鳞片精致、形态生动的艺术草龙。王禹打破「宗族不外传」的传统观念，主张让更多人学习草龙技艺。\n\n🔹 第七代传承人 — 王诗延、石贤：在王禹指导下学习草龙编制，掌握全套制作工艺，目前活跃在传承一线。\n\n🔹 第八代传承人 — 王建桥：2013年时36岁，不仅是编扎好手，还是舞龙高手，代表了广南草龙传承的年轻力量。\n\n🔹 其他草龙艺人：王开奇（67岁）、舞龙队领队王书干等，共同守护着这项珍贵的非遗技艺。\n\n从第六代到第八代，广南草龙的传承链条环环相扣，让这项200余年的技艺生生不息。",
+  价值: "🏛️ 广南草龙的文化意义与非遗价值\n\n🔹 侗族稻作文明的活化石：广南草龙直接源于稻作农耕，用糯禾秆制作龙身，是人与自然和谐共生的侗族智慧的集中体现。\n\n🔹 侗寨社区凝聚的纽带：一条草龙的制作需要全村协作——200多个工日、100多万根草秆，唯有集体力量方可完成。草龙是广南村侗族同胞文化认同的重要标志。\n\n🔹 民间艺术的集大成者：融合了草编、竹编、雕刻、舞蹈、锣鼓音乐等多种艺术形式，是侗族民间艺术的瑰宝。\n\n🔹 生态智慧的典范：全部采用天然稻草、竹木为材料，不使用任何金属或化工制品，体现了传统社会的可持续发展理念。\n\n🔹 文化传承的典范：从第六代王禹到第八代王建桥的完整传承链，以及非遗进校园的实践，为其他非遗项目的保护提供了有益借鉴。\n\n守护广南草龙，不仅是保护一项侗族技艺，更是守护一座侗寨的灵魂与一段民族的历史记忆。"
+};
+
+function demoResponse(query) {
+  const q = query.toLowerCase();
+  if (q.includes('起源') || q.includes('历史') || q.includes('来源') || q.includes('由来') || q.includes('传说')) return DEMO_KNOWLEDGE.起源;
+  if (q.includes('制作') || q.includes('工艺') || q.includes('怎么做') || q.includes('编织') || q.includes('扎制') || q.includes('工序')) return DEMO_KNOWLEDGE.制作;
+  if (q.includes('活动') || q.includes('民俗') || q.includes('节日') || q.includes('舞龙') || q.includes('表演') || q.includes('六月六') || q.includes('庆典')) return DEMO_KNOWLEDGE.活动;
+  if (q.includes('保护') || q.includes('非遗') || q.includes('现状') || q.includes('名录') || q.includes('博物馆')) return DEMO_KNOWLEDGE.保护;
+  if (q.includes('传承人') || q.includes('王禹') || q.includes('王建桥') || q.includes('谱系') || q.includes('第几代') || q.includes('艺人')) return DEMO_KNOWLEDGE.传承人;
+  if (q.includes('价值') || q.includes('意义') || q.includes('文化') || q.includes('重要')) return DEMO_KNOWLEDGE.价值;
+  if (q.includes('你好') || q.includes('嗨') || q.includes('hello')) return "你好！👋 很高兴为你介绍广南侗寨草龙非遗文化。广南草龙是广西桂林龙胜县平等镇广南村侗族传承200余年的非物质文化遗产。你可以问我关于草龙的起源、制作工艺、六月六舞龙活动、传承人谱系、保护现状等问题，我会一一为你解答！";
+  return "感谢你的提问！关于「" + query + "」，作为广南草龙非遗文化助手，我建议你了解以下方面：\n\n🐉 起源传说 — 清朝嘉庆年间，王氏首创，200年传承\n🎋 制作工艺 — 20米草龙、3000片鳞片、100万根草秆\n🥁 六月六舞龙 — 雪花盖顶、盘根打柱、黄龙缠腰\n👤 传承谱系 — 第六代王禹至第八代王建桥\n🛡️ 非遗保护 — 自治区级非遗，冲刺国家级名录\n\n请点击上面的快捷问题或输入更具体的问题，我会为你详细解答！";
+}
+
+// ==================== 设置 ====================
+function getSettings() {
+  try { return JSON.parse(localStorage.getItem('fiyi_settings') || '{}'); } catch { return {}; }
+}
+function saveSettings(s) { localStorage.setItem('fiyi_settings', JSON.stringify(s)); }
+
+function applySettingsUI() {
+  const s = getSettings();
+  const mode = s.apiMode || 'demo';
+  apiModeSelect.value = mode;
+  apiKeyInput.value = s.apiKey || '';
+  apiEndpointInput.value = s.apiEndpoint || (mode === 'anthropic' ? 'https://api.anthropic.com/v1/messages' : 'https://api.openai.com/v1/chat/completions');
+  modelNameInput.value = s.modelName || (mode === 'anthropic' ? 'claude-sonnet-5' : 'gpt-4o');
+  if (mode === 'demo') { apiKeyGroup.style.display = 'none'; }
+  else { apiKeyGroup.style.display = 'block'; }
+}
+applySettingsUI();
+
+settingsToggle.addEventListener('click', () => { settingsPanel.classList.toggle('open'); });
+apiModeSelect.addEventListener('change', () => {
+  const mode = apiModeSelect.value;
+  if (mode === 'demo') { apiKeyGroup.style.display = 'none'; }
+  else {
+    apiKeyGroup.style.display = 'block';
+    apiEndpointInput.value = mode === 'anthropic' ? 'https://api.anthropic.com/v1/messages' : 'https://api.openai.com/v1/chat/completions';
+    modelNameInput.value = mode === 'anthropic' ? 'claude-sonnet-5' : 'gpt-4o';
+  }
+});
+saveSettingsBtn.addEventListener('click', () => {
+  saveSettings({ apiMode: apiModeSelect.value, apiKey: apiKeyInput.value, apiEndpoint: apiEndpointInput.value, modelName: modelNameInput.value });
+  applySettingsUI();
+  settingsPanel.classList.remove('open');
+  alert('设置已保存！✅');
+});
+
+// ==================== LLM 调用 ====================
+async function callLLM(userMessage, conversationHistory) {
+  const settings = getSettings();
+  const mode = settings.apiMode || 'demo';
+  if (mode === 'demo' || !settings.apiKey) {
+    await new Promise(r => setTimeout(r, 600 + Math.random() * 800));
+    return demoResponse(userMessage);
+  }
+  const systemPrompt = "你是「广南侗寨草龙非遗文化AI顾问」，专门为用户解答关于广西桂林市龙胜各族自治县平等镇广南村侗族草龙（侗语称「龙把苟」）的各种问题。广南草龙关键信息：地点位于广西桂林龙胜县平等镇广南村（侗族古寨，800余户、3000多人）；起源于清朝嘉庆年间（1796-1820年），由王氏家族首创，距今200余年；制作方面，20米草龙需200多工日、3000多片鳞片、60-80公斤糯禾秆，10多种编扎技法；传承人为第六代王禹、第七代王诗延与石贤、第八代王建桥；2012年列入广西自治区级非遗，正申报国家级。请用友好的语气，适当使用emoji，回答控制在200-400字之间。优先围绕广南村侗族草龙作答。";
+  try {
+    if (mode === 'anthropic') {
+      const messages = [
+        { role: 'user', content: systemPrompt + '\n\n请确认你理解了自己的角色。' },
+        { role: 'assistant', content: '我已理解，我是非遗草龙文化AI顾问。' },
+      ];
+      for (const turn of conversationHistory.slice(-6)) { messages.push({ role: 'user', content: turn.user }); if (turn.ai) messages.push({ role: 'assistant', content: turn.ai }); }
+      messages.push({ role: 'user', content: userMessage });
+      const resp = await fetch(settings.apiEndpoint || 'https://api.anthropic.com/v1/messages', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': settings.apiKey, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({ model: settings.modelName || 'claude-sonnet-5', max_tokens: 1024, messages }),
+      });
+      if (!resp.ok) { const err = await resp.text(); throw new Error(`API 错误 (${resp.status}): ${err}`); }
+      const data = await resp.json();
+      return data.content[0].text;
+    } else {
+      const messages = [{ role: 'system', content: systemPrompt }];
+      for (const turn of conversationHistory.slice(-6)) { messages.push({ role: 'user', content: turn.user }); if (turn.ai) messages.push({ role: 'assistant', content: turn.ai }); }
+      messages.push({ role: 'user', content: userMessage });
+      const resp = await fetch(settings.apiEndpoint || 'https://api.openai.com/v1/chat/completions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${settings.apiKey}` },
+        body: JSON.stringify({ model: settings.modelName || 'gpt-4o', max_tokens: 1024, messages }),
+      });
+      if (!resp.ok) { const err = await resp.text(); throw new Error(`API 错误 (${resp.status}): ${err}`); }
+      const data = await resp.json();
+      return data.choices[0].message.content;
+    }
+  } catch (err) { console.error('LLM API 调用失败:', err); throw err; }
+}
+
+// ==================== 对话管理 ====================
+let conversationHistory = [];
+let isProcessing = false;
+
+function addMessage(role, text) {
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + role;
+  if (role === 'ai') { div.innerHTML = '<div class="label">AI 非遗顾问</div>' + text.replace(/\n/g, '<br>'); }
+  else { div.innerHTML = '<div class="label">你</div>' + text.replace(/\n/g, '<br>'); }
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function showTyping() {
+  const div = document.createElement('div'); div.className = 'typing-indicator'; div.id = 'typingIndicator';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  chatMessages.appendChild(div); chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+function hideTyping() { const el = document.getElementById('typingIndicator'); if (el) el.remove(); }
+
+async function sendMessage(text) {
+  if (isProcessing) return;
+  const query = text.trim();
+  if (!query) return;
+  isProcessing = true; sendBtn.disabled = true; chatInput.disabled = true; chatInput.value = '';
+  addMessage('user', query); showTyping();
+  try {
+    const response = await callLLM(query, conversationHistory);
+    hideTyping(); addMessage('ai', response);
+    conversationHistory.push({ user: query, ai: response });
+    if (conversationHistory.length > 20) conversationHistory = conversationHistory.slice(-20);
+  } catch (err) { hideTyping(); addMessage('ai', '抱歉，请求出错了 😥\n\n' + err.message + '\n\n请检查 API 设置或切换到演示模式。'); }
+  isProcessing = false; sendBtn.disabled = false; chatInput.disabled = false; chatInput.focus();
+}
+
+sendBtn.addEventListener('click', () => sendMessage(chatInput.value));
+chatInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(chatInput.value); } });
+quickQuestions.addEventListener('click', (e) => { if (e.target.classList.contains('chip')) { chatInput.value = e.target.textContent; sendMessage(e.target.textContent); } });
+chatInput.focus();
+</script>
+
+</body>
+</html>

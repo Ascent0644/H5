@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+<title>3D导览 · 广南侗寨草龙</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/three.module.js",
+    "three/addons/": "./js/"
+  }
+}
+</script>
+
+<style>
+:root {
+  --bg: #faf7f2;
+  --card: #fffefb;
+  --text: #3e2e1f;
+  --text-light: #7a6a58;
+  --accent: #8b5e3c;
+  --accent2: #c49a6c;
+  --gold: #d4a853;
+  --gold-light: #f5e6c8;
+  --border: #e5d9c4;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── 返回栏 ── */
+.top-bar {
+  background: linear-gradient(135deg, #5a3825 0%, #7b5233 40%, #5a3825 100%);
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+.top-bar .back-btn {
+  color: #fff; text-decoration: none; font-size: 18px;
+  padding: 4px 8px; border-radius: 8px; transition: background 0.2s;
+}
+.top-bar .back-btn:hover { background: rgba(255,255,255,0.15); }
+.top-bar h1 { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+
+/* ── 页面容器 ── */
+.page {
+  display: flex;
+  flex-direction: column;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 14px 14px 24px;
+  gap: 14px;
+}
+
+/* ── 3D 模型卡片 ── */
+.model-card {
+  position: relative;
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(60,30,10,0.07);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#modelCanvas {
+  width: 100%;
+  height: 360px;
+  display: block;
+  cursor: grab;
+  background: #faf7f2;
+}
+#modelCanvas:active { cursor: grabbing; }
+
+/* ── 加载层 ── */
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(250, 247, 242, 0.9);
+  z-index: 10;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+.loading-overlay.hidden { opacity: 0; }
+
+.loading-box { text-align: center; }
+.loading-box .spinner {
+  width: 50px; height: 50px;
+  border: 4px solid #e5d9c4;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-box .status {
+  font-size: 14px; font-weight: 700; color: var(--accent);
+}
+.loading-box .detail {
+  font-size: 11px; color: var(--text-light); margin-top: 2px;
+}
+
+/* ── 工具栏 ── */
+.toolbar {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-top: 1px solid var(--border);
+  flex-wrap: wrap; background: var(--card);
+}
+.toolbar button {
+  padding: 6px 12px; border: 1px solid var(--border);
+  background: #fff; border-radius: 99px; font-size: 12px;
+  cursor: pointer; color: var(--text); transition: all 0.2s;
+  white-space: nowrap;
+}
+.toolbar button:active { background: var(--gold-light); border-color: var(--accent2); }
+.toolbar button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.tip {
+  padding: 6px 12px; font-size: 11px; color: var(--text-light);
+  text-align: center; border-top: 1px solid var(--gold-light);
+  background: #fef9f0;
+}
+
+/* ── 语音讲解 ── */
+.audio-card {
+  background: var(--card); border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(60,30,10,0.07); padding: 18px;
+}
+.audio-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.audio-header .icon { font-size: 24px; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+.audio-header h2 { font-size: 16px; color: var(--text); }
+
+.audio-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.audio-controls button {
+  padding: 9px 18px; border: none; border-radius: 99px;
+  font-size: 13px; cursor: pointer; font-weight: 600; transition: all 0.2s;
+}
+.btn-play { background: var(--accent); color: #fff; }
+.btn-play:active { background: #6b4020; }
+.btn-stop { background: #eee; color: #555; }
+.btn-stop:active { background: #ddd; }
+.btn-tts { background: #f0e6d9; color: #5a3825; }
+.btn-tts:active { background: #e5d5c0; }
+
+.progress-bar {
+  width: 100%; height: 5px; background: #e8ddd0;
+  border-radius: 99px; overflow: hidden; margin-bottom: 4px;
+}
+.progress-bar .fill {
+  height: 100%; width: 0%; background: var(--accent);
+  border-radius: 99px; transition: width 0.3s linear;
+}
+.audio-time { font-size: 11px; color: var(--text-light); text-align: right; }
+
+.script-preview {
+  margin-top: 12px; padding: 12px; background: #fef9f0;
+  border-radius: 10px; border: 1px solid var(--gold-light);
+  font-size: 13px; line-height: 1.7; color: var(--text-light);
+}
+.script-preview .label {
+  font-size: 11px; font-weight: 700; color: var(--accent);
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;
+}
+
+/* ── 桌面端横向 ── */
+@media (min-width: 700px) {
+  .page { flex-direction: row; align-items: flex-start; gap: 14px; }
+  .model-card { flex: 1; min-width: 0; }
+  #modelCanvas { height: 480px; }
+  .audio-card { width: 300px; flex-shrink: 0; }
+}
+
+@media (max-width: 480px) {
+  .top-bar { padding: 10px 12px; }
+  .top-bar h1 { font-size: 15px; }
+  .page { padding: 10px; gap: 10px; }
+  #modelCanvas { height: 280px; }
+  .toolbar { padding: 6px 10px; gap: 4px; }
+  .toolbar button { padding: 5px 10px; font-size: 11px; }
+  .audio-card { padding: 14px; }
+  .audio-controls button { padding: 7px 14px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <a href="index.html" class="back-btn">← 首页</a>
+  <h1>🐉 3D导览 & 语音讲解</h1>
+</div>
+
+<div class="page">
+
+  <!-- ── 3D 模型 ── -->
+  <div class="model-card">
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-box">
+        <div class="spinner"></div>
+        <div class="status" id="loadStatus">正在加载模型...</div>
+        <div class="detail" id="loadDetail">0%</div>
+      </div>
+    </div>
+    <canvas id="modelCanvas"></canvas>
+
+    <div class="toolbar">
+      <button id="btnAutoRotate" class="active">🔄 自动旋转</button>
+      <button id="btnReset">🏠 重置</button>
+      <button id="btnFront">📷 正面</button>
+      <button id="btnTop">🔽 俯视</button>
+      <button id="btnClose">🔍 近看</button>
+    </div>
+    <div class="tip">
+      💡 拖动旋转 · 滚轮缩放 ｜ 手机：单指旋转 · 双指缩放
+    </div>
+  </div>
+
+  <!-- ── 语音讲解 ── -->
+  <div class="audio-card">
+    <div class="audio-header">
+      <span class="icon">🔊</span>
+      <h2>AI 语音讲解</h2>
+    </div>
+    <div class="audio-controls">
+      <button class="btn-play" id="playBtn">▶ 播放讲解</button>
+      <button class="btn-stop" id="stopBtn">⏹ 暂停</button>
+      <button class="btn-tts" id="ttsBtn">🤖 TTS朗读</button>
+    </div>
+    <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+    <div class="audio-time"><span id="currentTime">00:00</span> / <span id="durationTime">00:00</span></div>
+    <audio id="narrateAudio" preload="metadata">
+      <source src="ai_narrate.mp3" type="audio/mpeg">
+    </audio>
+    <div class="script-preview">
+      <div class="label">📜 讲解内容预览</div>
+      广南草龙，侗语称「龙把苟」，是广西桂林龙胜县平等镇广南村的侗族传统非遗。草龙制作始于清朝嘉庆年间，由王氏家族首创，距今200余年。每逢蝗灾，村民在六月初六舞草龙游田，以驱虫祈雨、保丰收。一条20米草龙需200多个工日、编织3000多片鳞片，堪称侗族手工艺巅峰。
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// ── DOM elements ────────────────────────────────────
+const canvas = document.getElementById('modelCanvas');
+const loadingOverlay = document.getElementById('loadingOverlay');
+const loadStatus = document.getElementById('loadStatus');
+const loadDetail = document.getElementById('loadDetail');
+
+// ── Three.js Setup ───────────────────────────────────
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#faf7f2');
+
+// Camera
+// 宽幅模型（42m×10m×20m），用更宽视角 + 更远距离
+const camera = new THREE.PerspectiveCamera(45, 2, 0.1, 200);
+camera.position.set(0, 3, 20);
+
+// Lights
+const ambientLight = new THREE.AmbientLight('#ffffff', 2.5);
+scene.add(ambientLight);
+const keyLight = new THREE.DirectionalLight('#fffdf5', 4);
+keyLight.position.set(5, 10, 7);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.camera.near = 0.5;
+keyLight.shadow.camera.far = 50;
+keyLight.shadow.camera.left = -15;
+keyLight.shadow.camera.right = 15;
+keyLight.shadow.camera.top = 15;
+keyLight.shadow.camera.bottom = -15;
+keyLight.shadow.bias = -0.0001;
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight('#c49a6c', 1.5);
+fillLight.position.set(-3, 2, -3);
+scene.add(fillLight);
+const rimLight = new THREE.DirectionalLight('#f5e6c8', 2);
+rimLight.position.set(0, 1, -5);
+scene.add(rimLight);
+
+// OrbitControls
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 5;
+controls.maxDistance = 60;
+controls.maxPolarAngle = Math.PI * 0.75;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.8;
+controls.update();
+
+// ── Responsive resize ────────────────────────────────
+function resize() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const w = rect.width;
+  const h = window.innerWidth >= 700 ? 480 : window.innerWidth <= 480 ? 280 : 360;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ── Load Model ───────────────────────────────────────
+const loader = new GLTFLoader();
+loader.load(
+  'grass_dragon_hq.glb',
+  (gltf) => {
+    // Success
+    const model = gltf.scene;
+
+    // 宽幅长龙：42m×10m×20m → 缩放到 X轴约10单位
+    const box = new THREE.Box3().setFromObject(model);
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const targetWidth = 10; // 宽幅在视口内可见
+    const s = targetWidth / size.x;
+    model.scale.setScalar(s);
+    model.position.set(-center.x * s, -center.y * s, -center.z * s);
+
+    // Enable shadows
+    model.traverse((child) => {
+      if (child.isMesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    });
+
+    scene.add(model);
+
+    // Update controls target
+    controls.target.set(0, 0.5, 0);
+    controls.update();
+
+    // Hide loading overlay
+    setTimeout(() => loadingOverlay.classList.add('hidden'), 300);
+    loadStatus.textContent = '✅ 加载完成';
+    loadDetail.textContent = '';
+    console.log('[3D] Model loaded successfully');
+  },
+  (progress) => {
+    // Progress
+    if (progress.total > 0) {
+      const pct = Math.round((progress.loaded / progress.total) * 100);
+      loadDetail.textContent = '已加载 ' + pct + '%';
+    } else {
+      loadDetail.textContent = '已加载 ' + (progress.loaded / 1024 / 1024).toFixed(1) + ' MB';
+    }
+  },
+  (error) => {
+    // Error
+    console.error('[3D] Load error:', error);
+    loadStatus.textContent = '❌ 加载失败';
+    loadDetail.textContent = '请刷新页面重试，或检查文件';
+    loadDetail.style.color = '#c0392b';
+  }
+);
+
+// ── Controls ─────────────────────────────────────────
+document.getElementById('btnAutoRotate').addEventListener('click', function() {
+  controls.autoRotate = !controls.autoRotate;
+  this.classList.toggle('active');
+  this.textContent = controls.autoRotate ? '🔄 自动旋转' : '🔄 手动旋转';
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  camera.position.set(0, 3, 20);
+  controls.target.set(0, 1, 0);
+  controls.update();
+});
+
+document.getElementById('btnFront').addEventListener('click', () => {
+  camera.position.set(0, 1, 15);
+  controls.target.set(0, 1, 0);
+  controls.update();
+});
+
+document.getElementById('btnTop').addEventListener('click', () => {
+  camera.position.set(0, 25, 0.1);
+  controls.target.set(0, 1, 0);
+  controls.update();
+});
+
+document.getElementById('btnClose').addEventListener('click', () => {
+  camera.position.set(0, 2, 6);
+  controls.target.set(0, 1, 0);
+  controls.update();
+});
+
+// ── Render Loop ───────────────────────────────────────
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+// ── Audio ────────────────────────────────────────────
+const audio = document.getElementById('narrateAudio');
+const progressFill = document.getElementById('progressFill');
+const currentTimeEl = document.getElementById('currentTime');
+const durationTimeEl = document.getElementById('durationTime');
+
+function formatTime(s) {
+  if (isNaN(s)) return '00:00';
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+}
+
+audio.addEventListener('loadedmetadata', () => { durationTimeEl.textContent = formatTime(audio.duration); });
+audio.addEventListener('timeupdate', () => {
+  const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+  progressFill.style.width = pct + '%';
+  currentTimeEl.textContent = formatTime(audio.currentTime);
+});
+audio.addEventListener('ended', () => { progressFill.style.width = '0%'; currentTimeEl.textContent = '00:00'; });
+
+document.getElementById('playBtn').addEventListener('click', () => {
+  audio.play().catch(() => alert('音频文件（ai_narrate.mp3）尚未放入项目文件夹。请添加后重试，或使用下方「TTS朗读」功能。'));
+});
+document.getElementById('stopBtn').addEventListener('click', () => audio.pause());
+
+// TTS
+let ttsSpeaking = false;
+const ttsText = '广南草龙，侗语称龙把苟，是广西桂林市龙胜各族自治县平等镇广南村的侗族传统非物质文化遗产。草龙制作始于清朝嘉庆年间，由王氏家族首创，距今已有200多年历史。每逢蝗灾，村民便用稻草编扎草龙，在农历六月初六舞龙游走田间，祈求五谷丰登。一条约20米长的草龙，需要200多个工作日、编织3000多片鳞片、消耗60到80公斤糯禾秆草。第六代传承人王禹是自治区级非遗代表性传承人，2012年广南侗族草龙草狮制作技艺被列为广西壮族自治区级非物质文化遗产项目。';
+
+document.getElementById('ttsBtn').addEventListener('click', function() {
+  if (ttsSpeaking) {
+    window.speechSynthesis.cancel();
+    ttsSpeaking = false;
+    this.textContent = '🤖 TTS朗读';
+    this.style.background = '#f0e6d9';
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(ttsText);
+  u.lang = 'zh-CN'; u.rate = 0.9; u.pitch = 1.05;
+  ttsSpeaking = true;
+  this.textContent = '⏹ 停止朗读';
+  this.style.background = '#e8d5c0';
+  u.onend = u.onerror = () => {
+    ttsSpeaking = false;
+    this.textContent = '🤖 TTS朗读';
+    this.style.background = '#f0e6d9';
+  };
+  window.speechSynthesis.speak(u);
+});
+</script>
+
+</body>
+</html>

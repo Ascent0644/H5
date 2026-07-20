@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+<title>制作工艺 · 广南侗寨草龙</title>
+
+<style>
+:root {
+  --bg: #faf7f2;
+  --card: #fffefb;
+  --text: #3e2e1f;
+  --text-light: #7a6a58;
+  --accent: #8b5e3c;
+  --accent2: #c49a6c;
+  --gold: #d4a853;
+  --gold-light: #f5e6c8;
+  --border: #e5d9c4;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  margin: 0; padding: 0;
+}
+
+img { max-width: 100%; height: auto; }
+
+/* ── 返回栏 ── */
+.top-bar {
+  background: linear-gradient(135deg, #5a3825 0%, #7b5233 40%, #5a3825 100%);
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+.top-bar .back-btn {
+  color: #fff; text-decoration: none; font-size: 18px;
+  padding: 4px 8px; border-radius: 8px; transition: background 0.2s;
+}
+.top-bar .back-btn:hover { background: rgba(255,255,255,0.15); }
+.top-bar h1 { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+
+/* ── 主体 ── */
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px 16px;
+}
+
+/* 顶部统计卡片 */
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 14px 8px;
+  text-align: center;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 8px rgba(60,30,10,0.04);
+}
+
+.stat-card .num {
+  font-size: clamp(20px, 5vw, 26px);
+  font-weight: 800;
+  color: var(--accent);
+  display: block;
+}
+
+.stat-card .lbl {
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* 工艺步骤 */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.step-card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 18px 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 8px rgba(60,30,10,0.04);
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.step-num {
+  flex-shrink: 0;
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--accent), #a0724d);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 16px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-body h3 {
+  font-size: 15px;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+
+.step-body p {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.65;
+}
+
+.step-body .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.step-body .tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  background: var(--gold-light);
+  color: var(--accent);
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+/* 材料清单 */
+.material-card {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 18px 16px;
+  border: 1px solid var(--gold-light);
+  box-shadow: 0 1px 8px rgba(60,30,10,0.04);
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, #fef9f0, #fffefb);
+}
+
+.material-card h2 {
+  font-size: 16px;
+  text-align: center;
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+
+.material-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.material-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.material-item .m-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+/* 传承人信息 */
+.heritage-card {
+  background: linear-gradient(135deg, #5a3825, #7b5233);
+  color: #fff;
+  border-radius: 14px;
+  padding: 18px 16px;
+  margin-top: 6px;
+  text-align: center;
+}
+
+.heritage-card h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.heritage-card .lineage {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.heritage-card .person {
+  text-align: center;
+  min-width: 60px;
+}
+.heritage-card .person .gen {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.heritage-card .person .name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .top-bar { padding: 10px 12px; }
+  .top-bar h1 { font-size: 15px; }
+  .container { padding: 14px 12px; }
+  .stats-row { gap: 6px; }
+  .stat-card { padding: 10px 6px; }
+  .stat-card .lbl { font-size: 10px; }
+  .step-card { padding: 14px 12px; gap: 10px; }
+  .step-num { width: 32px; height: 32px; font-size: 14px; }
+  .step-body h3 { font-size: 14px; }
+  .step-body p { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 返回栏 -->
+<div class="top-bar">
+  <a href="index.html" class="back-btn">← 首页</a>
+  <h1>🎋 制作工艺</h1>
+</div>
+
+<div class="container">
+
+  <!-- 统计数字 -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="num">200+</span>
+      <span class="lbl">工作日</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">3000+</span>
+      <span class="lbl">片鳞片</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">100万</span>
+      <span class="lbl">根草秆</span>
+    </div>
+  </div>
+
+  <!-- 材料清单 -->
+  <div class="material-card">
+    <h2>📦 制作材料</h2>
+    <div class="material-grid">
+      <div class="material-item">
+        <span class="m-icon">🌾</span>
+        <span>糯禾秆草 60-80kg</span>
+      </div>
+      <div class="material-item">
+        <span class="m-icon">🎍</span>
+        <span>竹片（骨架）</span>
+      </div>
+      <div class="material-item">
+        <span class="m-icon">🪵</span>
+        <span>木条（支撑）</span>
+      </div>
+      <div class="material-item">
+        <span class="m-icon">🌿</span>
+        <span>藤条（绑扎）</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 六大工序 -->
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>备料选材</h3>
+        <p>精选干净、金黄色、韧性好的糯稻秆。糯禾秆晒干脱粒后韧性强、防霉，是制作草龙的核心材料。要求秆长均匀、色泽金黄。</p>
+        <div class="tags"><span class="tag">选材</span><span class="tag">晒干</span><span class="tag">脱粒</span></div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>搭建骨架</h3>
+        <p>用竹片和木条搭建龙身骨架，确定龙的姿态和长度。竹片弯成弧形作龙身轮廓，木条作中心支撑。骨架决定整条龙的形态比例。</p>
+        <div class="tags"><span class="tag">竹片弯弧</span><span class="tag">木条支撑</span><span class="tag">定形</span></div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>编扎鳞片</h3>
+        <p>这是最耗时费力的工序。使用编辫法、编席法、缠绕法、扎缝法，将稻草逐片编织成鳞片。一条20米草龙需要编织3000多片鳞片。</p>
+        <div class="tags"><span class="tag">编辫法</span><span class="tag">编席法</span><span class="tag">缠绕法</span><span class="tag">扎缝法</span></div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h3>安装龙筋</h3>
+        <p>安装龙的脊筋贯穿全身，确保鳞片与骨架连接牢固。龙筋是草龙的结构核心，须用最坚韧的稻草反复绞合编织而成。</p>
+        <div class="tags"><span class="tag">绞合</span><span class="tag">贯穿</span><span class="tag">固定</span></div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <h3>塑造龙头</h3>
+        <p>运用编、织、插、嵌、镶、绕、缠、悬、挂、镂、透等十多种技巧塑造龙角、龙须、龙眼、龙舌。龙头是草龙最具灵魂的部分，最考验匠人手艺。</p>
+        <div class="tags"><span class="tag">编</span><span class="tag">织</span><span class="tag">插</span><span class="tag">嵌</span><span class="tag">镶</span><span class="tag">镂</span></div>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <div class="step-num">6</div>
+      <div class="step-body">
+        <h3>衔接成型</h3>
+        <p>将龙头、龙身、龙尾完整连接。龙尾渐细上翘，与龙头呼应。整条草龙不使一根钉子，全凭稻草与竹木的巧妙编织，成品重达70-80公斤。</p>
+        <div class="tags"><span class="tag">连接</span><span class="tag">龙尾</span><span class="tag">成品</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 传承人信息 -->
+  <div class="heritage-card" style="margin-top: 16px;">
+    <h3>👤 技艺传承谱系</h3>
+    <p style="font-size:13px;opacity:0.85;">王氏家族创立 · 200余年 · 传承八代</p>
+    <div class="lineage">
+      <div class="person">
+        <div class="gen">第六代</div>
+        <div class="name">王禹</div>
+        <div style="font-size:10px;opacity:0.6;">自治区级传承人</div>
+      </div>
+      <div style="color:var(--gold);font-size:20px;">→</div>
+      <div class="person">
+        <div class="gen">第七代</div>
+        <div class="name">王诗延 · 石贤</div>
+      </div>
+      <div style="color:var(--gold);font-size:20px;">→</div>
+      <div class="person">
+        <div class="gen">第八代</div>
+        <div class="name">王建桥</div>
+        <div style="font-size:10px;opacity:0.6;">编扎 · 舞龙双栖</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

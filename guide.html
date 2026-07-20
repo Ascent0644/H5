@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+<title>广南侗寨草龙 · AI 数字导览｜三下乡 AI+非遗保护实践</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/three.module.js",
+    "three/addons/": "./js/"
+  }
+}
+</script>
+
+<style>
+:root {
+  --bg: #faf7f2;
+  --card: #fffefb;
+  --text: #3e2e1f;
+  --text-light: #7a6a58;
+  --accent: #8b5e3c;
+  --accent2: #c49a6c;
+  --gold: #d4a853;
+  --gold-light: #f5e6c8;
+  --border: #e5d9c4;
+  --shadow: 0 2px 16px rgba(60,30,10,0.07);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --chat-user: #f0e6d9;
+  --chat-ai: #fffef9;
+  --danger: #c0392b;
+  --success: #27ae60;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: "PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ── 顶部导航 ── */
+header {
+  background: linear-gradient(135deg, #5a3825 0%, #7b5233 40%, #5a3825 100%);
+  color: #fff;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+header .logo-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header .logo-icon {
+  font-size: 32px;
+}
+header h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+header .badge {
+  background: var(--gold);
+  color: #3e2e1f;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── 主体布局 ── */
+main {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+  grid-template-rows: auto auto;
+  gap: 16px;
+}
+
+/* ── 3D 模型区 ── */
+.viewer-section {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 520px;
+}
+.viewer-section model-viewer {
+  flex: 1;
+  width: 100%;
+  min-height: 400px;
+  background: #faf7f2;
+}
+.viewer-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.viewer-toolbar button {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 99px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text);
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.viewer-toolbar button:hover { background: var(--gold-light); border-color: var(--accent2); }
+.viewer-toolbar button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ── 语音讲解卡片 ── */
+.audio-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+}
+.audio-card h3 {
+  font-size: 15px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.audio-card h3 .icon { font-size: 20px; }
+.audio-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.audio-controls button {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 99px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.btn-play {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-play:hover { background: #6b4020; }
+.btn-stop {
+  background: #eee;
+  color: #555;
+}
+.btn-stop:hover { background: #ddd; }
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: #e8ddd0;
+  border-radius: 99px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.progress-bar .fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width 0.3s linear;
+}
+.audio-time {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 4px;
+  text-align: right;
+}
+
+/* ── AI 问答区 ── */
+.chat-section {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.chat-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chat-header h3 {
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chat-header .icon { font-size: 20px; }
+.chat-header .api-status {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+.status-demo { background: #fef3cd; color: #856404; }
+.status-live { background: #d4edda; color: #155724; }
+.status-error { background: #f8d7da; color: #721c24; }
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 380px;
+  min-height: 200px;
+}
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-thumb { background: #d5c8b5; border-radius: 99px; }
+
+.chat-msg {
+  max-width: 90%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  line-height: 1.6;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+.chat-msg.user {
+  align-self: flex-end;
+  background: var(--chat-user);
+  color: var(--text);
+  border-bottom-right-radius: 4px;
+}
+.chat-msg.ai {
+  align-self: flex-start;
+  background: var(--chat-ai);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+.chat-msg .label {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.5;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.chat-msg.ai .label { color: var(--accent); }
+
+.typing-indicator {
+  align-self: flex-start;
+  padding: 10px 14px;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.typing-indicator span {
+  width: 6px; height: 6px;
+  background: var(--accent2);
+  border-radius: 50%;
+  animation: bounce 1.4s infinite ease-in-out both;
+}
+.typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+.typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+@keyframes bounce {
+  0%,80%,100% { transform:scale(0.6); opacity:0.4; }
+  40% { transform:scale(1); opacity:1; }
+}
+
+/* ── 快捷问题 ── */
+.quick-questions {
+  padding: 8px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+}
+.quick-questions .chip {
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--accent2);
+  background: #fffefb;
+  color: var(--accent);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.quick-questions .chip:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* ── 输入区 ── */
+.chat-input-area {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+}
+.chat-input-area input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  font-size: 14px;
+  outline: none;
+  background: #fdfbf7;
+  color: var(--text);
+  transition: border-color 0.2s;
+}
+.chat-input-area input:focus { border-color: var(--accent2); }
+.chat-input-area input::placeholder { color: #c5b99e; }
+
+.chat-input-area button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--accent);
+  color: #fff;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.chat-input-area button:hover { background: #6b4020; }
+.chat-input-area button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── 设置面板 ── */
+.settings-toggle {
+  font-size: 13px;
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  user-select: none;
+}
+.settings-panel {
+  display: none;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  background: #fdfbf7;
+  font-size: 13px;
+}
+.settings-panel.open { display: block; }
+.settings-panel label {
+  display: block;
+  font-weight: 600;
+  margin: 8px 0 4px;
+  color: var(--text);
+}
+.settings-panel select, .settings-panel input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+  background: #fff;
+  color: var(--text);
+}
+.settings-panel .hint {
+  font-size: 11px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+
+/* ── 知识卡片 ── */
+.knowledge-cards {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  overflow-x: auto;
+  border-top: 1px solid var(--border);
+}
+.knowledge-cards .k-card {
+  flex: 0 0 clamp(120px, 28vw, 160px);
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #fef9f0, #fdf3e4);
+  border: 1px solid var(--gold-light);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.knowledge-cards .k-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.knowledge-cards .k-card .emoji { font-size: 28px; display: block; margin-bottom: 4px; }
+.knowledge-cards .k-card .title { font-size: 13px; font-weight: 700; }
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-light);
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+}
+
+/* ── 响应式 ── */
+@media (max-width: 860px) {
+  main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+  .viewer-section { grid-column: 1; grid-row: auto; min-height: 380px; }
+  .viewer-section model-viewer { min-height: 300px; }
+  .chat-messages { max-height: 300px; }
+}
+
+@media (max-width: 480px) {
+  header {
+    padding: 10px 12px;
+  }
+  header h1 {
+    font-size: 16px;
+  }
+  header .badge {
+    font-size: 10px;
+    padding: 2px 8px;
+  }
+  main {
+    padding: 10px;
+    gap: 10px;
+  }
+  .viewer-section {
+    min-height: 300px;
+  }
+  .viewer-section model-viewer {
+    min-height: 240px;
+  }
+  .viewer-toolbar button {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .chat-messages {
+    max-height: 260px;
+    padding: 10px;
+  }
+  .chat-msg {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .quick-questions .chip {
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+  .knowledge-cards {
+    padding: 10px;
+    gap: 8px;
+  }
+  .knowledge-cards .k-card {
+    flex: 0 0 clamp(100px, 24vw, 130px);
+    padding: 10px;
+  }
+  .chat-input-area {
+    padding: 10px;
+  }
+  .chat-input-area input {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .chat-input-area button {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ 顶部导航 ═══════════ -->
+<header>
+  <div class="logo-area">
+    <a href="index.html" style="color:#fff;text-decoration:none;font-size:20px;margin-right:6px;" title="返回首页">🏠</a>
+    <span class="logo-icon">🐉</span>
+    <h1>广南侗寨草龙 · AI 数字导览</h1>
+  </div>
+  <span class="badge">三下乡 · 广南侗寨非遗数字化保护</span>
+</header>
+
+<!-- ═══════════ 主体 ═══════════ -->
+<main>
+
+  <!-- ── 左侧：3D 模型 ── -->
+  <section class="viewer-section">
+    <div class="loading-overlay" id="loadingOverlay">
+      <div style="text-align:center;">
+        <div class="spinner-guide" style="width:50px;height:50px;border:4px solid #e5d9c4;border-top-color:#8b5e3c;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px;"></div>
+        <div style="font-size:14px;font-weight:700;color:#8b5e3c;" id="loadStatus">正在加载模型...</div>
+        <div style="font-size:11px;color:#7a6a58;margin-top:2px;" id="loadDetail">0%</div>
+      </div>
+    </div>
+    <canvas id="modelCanvas" style="width:100%;height:100%;display:block;cursor:grab;background:#faf7f2;"></canvas>
+
+    <div class="viewer-toolbar">
+      <button id="btnAutoRotate" class="active" title="自动旋转">🔄 自动旋转</button>
+      <button id="btnReset" title="重置视角">🏠 重置视角</button>
+      <button id="btnFront" title="正面视角">📷 正面</button>
+      <button id="btnTop" title="俯视视角">🔽 俯视</button>
+    </div>
+  </section>
+
+  <!-- ── 语音讲解卡片 ── -->
+  <div class="audio-card">
+    <h3><span class="icon">🔊</span> AI 语音讲解</h3>
+    <div class="audio-controls">
+      <button class="btn-play" id="playBtn">▶ 播放讲解</button>
+      <button class="btn-stop" id="stopBtn">⏹ 暂停</button>
+      <button id="ttsBtn" style="background:#f0e6d9;color:#5a3825;border:none;padding:8px 14px;border-radius:99px;font-size:13px;cursor:pointer;">
+        🤖 TTS朗读回答
+      </button>
+    </div>
+    <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
+    <div class="audio-time"><span id="currentTime">00:00</span> / <span id="durationTime">00:00</span></div>
+    <audio id="narrateAudio" preload="metadata">
+      <source src="ai_narrate.mp3" type="audio/mpeg">
+      您的浏览器不支持音频播放
+    </audio>
+  </div>
+
+  <!-- ── 右侧：AI 问答 ── -->
+  <div class="chat-section">
+    <div class="chat-header">
+      <h3><span class="icon">💬</span> AI 非遗顾问</h3>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="api-status status-demo" id="apiStatus">🔹 演示模式</span>
+        <span class="settings-toggle" id="settingsToggle">⚙️ 设置</span>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg ai">
+        <div class="label">AI 非遗顾问</div>
+        你好！我是广南侗寨非遗文化AI助手 🤖<br>
+        关于<b>广西桂林龙胜广南村侗族草龙</b>，你可以问我：<br><br>
+        🐉 广南草龙的起源与传说<br>
+        🎋 广南草龙的制作工艺<br>
+        🎉 六月六舞草龙民俗活动<br>
+        🛡️ 广南草龙的非遗保护现状<br>
+        👤 草龙传承人王禹与传承谱系<br>
+        📖 广南草龙的文化意义<br><br>
+        请输入你的问题，我会为你详细解答！
+      </div>
+    </div>
+
+    <!-- 快捷问题 -->
+    <div class="quick-questions" id="quickQuestions">
+      <span class="chip">广南草龙的起源是什么？</span>
+      <span class="chip">广南草龙怎么制作？</span>
+      <span class="chip">六月六舞草龙是什么活动？</span>
+      <span class="chip">广南草龙的传承人有哪些？</span>
+    </div>
+
+    <!-- 知识卡片 -->
+    <div class="knowledge-cards">
+      <div class="k-card" data-topic="广南草龙的起源与传说">
+        <span class="emoji">📜</span>
+        <span class="title">起源传说</span>
+      </div>
+      <div class="k-card" data-topic="广南草龙的制作工艺">
+        <span class="emoji">🎋</span>
+        <span class="title">制作工艺</span>
+      </div>
+      <div class="k-card" data-topic="广南草龙的舞龙表演">
+        <span class="emoji">🥁</span>
+        <span class="title">六月六舞龙</span>
+      </div>
+      <div class="k-card" data-topic="广南草龙的传承人">
+        <span class="emoji">👤</span>
+        <span class="title">传承人物</span>
+      </div>
+    </div>
+
+    <!-- 输入框 -->
+    <div class="chat-input-area">
+      <input
+        type="text"
+        id="chatInput"
+        placeholder="输入你的问题，了解草龙文化…"
+        autocomplete="off"
+      />
+      <button id="sendBtn">发送 ✨</button>
+    </div>
+
+    <!-- API 设置面板 -->
+    <div class="settings-panel" id="settingsPanel">
+      <label>API 模式</label>
+      <select id="apiModeSelect">
+        <option value="demo">演示模式（预设知识库，无需API Key）</option>
+        <option value="anthropic">Anthropic Claude API</option>
+        <option value="openai">OpenAI / 兼容接口</option>
+      </select>
+      <div id="apiKeyGroup" style="display:none;">
+        <label>API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="sk-..." />
+        <div class="hint">仅存储在浏览器本地，不会上传到任何服务器</div>
+        <label>自定义 Endpoint（可选）</label>
+        <input type="text" id="apiEndpointInput" placeholder="https://api.anthropic.com/v1/messages" />
+        <label>模型名称</label>
+        <input type="text" id="modelNameInput" placeholder="claude-sonnet-5" />
+      </div>
+      <button id="saveSettingsBtn" style="margin-top:10px;padding:8px 16px;border:none;background:var(--accent);color:#fff;border-radius:99px;cursor:pointer;font-size:13px;">💾 保存设置</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  🐉 三下乡 · 广南侗寨草龙非遗数字化保护 ｜ 人工智能专业项目 ｜ 让侗寨非遗活在数字时代
+</footer>
+
+<!-- ═══════════ 脚本 ═══════════ -->
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const canvas = document.getElementById('modelCanvas');
+const loadingOverlay = document.getElementById('loadingOverlay');
+const loadStatus = document.getElementById('loadStatus');
+const loadDetail = document.getElementById('loadDetail');
+
+// Setup
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#faf7f2');
+const camera = new THREE.PerspectiveCamera(45, 2, 0.1, 200);
+camera.position.set(0, 3, 20);
+
+// Lights
+scene.add(new THREE.AmbientLight('#ffffff', 2.5));
+const keyLight = new THREE.DirectionalLight('#fffdf5', 4);
+keyLight.position.set(5, 10, 7);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+scene.add(keyLight);
+scene.add(new THREE.DirectionalLight('#c49a6c', 1.5).position.set(-3, 2, -3));
+scene.add(new THREE.DirectionalLight('#f5e6c8', 2).position.set(0, 1, -5));
+
+// Controls
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 5;
+controls.maxDistance = 60;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.8;
+
+// Load model
+const loader = new GLTFLoader();
+loader.load('grass_dragon_hq.glb',
+  (gltf) => {
+    const model = gltf.scene;
+    const box = new THREE.Box3().setFromObject(model);
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const s = 10 / size.x;
+    model.scale.setScalar(s);
+    model.position.set(-center.x * s, -center.y * s, -center.z * s);
+    model.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+    scene.add(model);
+    controls.target.set(0, 0.5, 0);
+    controls.update();
+    loadingOverlay.classList.add('hidden');
+  },
+  (p) => {
+    if (p.total > 0) loadDetail.textContent = Math.round(p.loaded/p.total*100) + '%';
+    else loadDetail.textContent = (p.loaded/1024/1024).toFixed(1) + ' MB';
+  },
+  (e) => { loadStatus.textContent = '加载失败'; loadDetail.textContent = '请刷新重试'; }
+);
+
+// Resize
+function resize() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const h = rect.height || 400;
+  renderer.setSize(rect.width, h, false);
+  camera.aspect = rect.width / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Toolbar
+document.getElementById('btnAutoRotate').addEventListener('click', function() {
+  controls.autoRotate = !controls.autoRotate;
+  this.classList.toggle('active');
+  this.textContent = controls.autoRotate ? '🔄 自动旋转' : '🔄 手动旋转';
+});
+document.getElementById('btnReset').addEventListener('click', () => { camera.position.set(0, 2, 8); controls.target.set(0, 0.5, 0); controls.update(); });
+document.getElementById('btnFront').addEventListener('click', () => { camera.position.set(0, 1, 7); controls.target.set(0, 0.5, 0); controls.update(); });
+document.getElementById('btnTop').addEventListener('click', () => { camera.position.set(0, 9, 0.1); controls.target.set(0, 0.5, 0); controls.update(); });
+
+// Render loop
+function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+animate();
+\
+</script>
+
+
+</body>
+</html>
